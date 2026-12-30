@@ -170,6 +170,7 @@ nav {
 
 nav div {
   display: flex;
+  justify-content: safe center;
   gap: 4px;
   padding: 0 var(--page-margin);
   overflow-x: auto;
