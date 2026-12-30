@@ -25,15 +25,11 @@
         <div class="controls">
           <label class="slider">
             Your run's score: <output id="chart-score-label" for="chart-score">180,000</output>
-            <input type="range" id="chart-score" min="60000" max="195000" step="1000" value="180000">
+            <input type="range" id="chart-score" max="195000" step="1000" value="180000">
           </label>
           <label>
             Your group
-            <select id="chart-group">
-              <option value="42000">Group A</option>
-              <option value="60000" selected>Group B</option>
-              <option value="60000">Group C</option>
-            </select>
+            <select id="chart-group"></select>
           </label>
         </div>
 
@@ -44,7 +40,7 @@
         <div class="chart-bars" id="chart-bars" role="img" aria-label="Coins paid at each 2-hour update"></div>
         <div class="chart-hours" id="chart-hours" aria-hidden="true"></div>
 
-        <p class="chart-summary" id="chart-summary" aria-live="polite">Held for the full 24 hours, this run earns 1,760 Gear Coins.</p>
+        <p class="chart-summary" id="chart-summary" aria-live="polite"></p>
         <p class="note">The number on each bar is the coins paid at that hour. The bar's height is your score at that moment.</p>
       </div>
     </div>
@@ -81,7 +77,7 @@
         </li>
         <li>
           <h3>Submit it</h3>
-          Send the video to the bot. Your six key agents are now banned for you.
+          Send the video to the bot. Your six key agents are now banned.
         </li>
         <li>
           <h3>Hold the territory</h3>
@@ -107,7 +103,7 @@
       <p>
         Check the list the bot sends back. Add anything missing with <code>/add_agent</code>, or several at once with
         <code>/add_agents</code>, for example <code>Alice 2, Astra Yao 0</code>. The number is the agent's mindscape.
-        You can only use agents that are on your account in the bot.
+        You can only use agents that are on your account.
       </p>
     </div>
   </section>
@@ -122,7 +118,7 @@
             <li>Three stages, each against a different boss</li>
             <li>Three agents per stage, nine different agents in total</li>
             <li>No agents that are banned for you</li>
-            <li>A video that hasn't been submitted before</li>
+            <li>An uncut video of all three stages including any resets</li>
             <li>At least your group's minimum score in every stage, and no more than 65,000</li>
           </ul>
         </div>
@@ -132,11 +128,7 @@
             <thead>
               <tr><th>Group</th><th>Per stage</th><th>Whole run</th></tr>
             </thead>
-            <tbody>
-              <tr><td>A</td><td>14,000</td><td>42,000</td></tr>
-              <tr><td>B</td><td>20,000</td><td>60,000</td></tr>
-              <tr><td>C</td><td>20,000</td><td>60,000</td></tr>
-            </tbody>
+            <tbody id="minimum-scores"></tbody>
           </table>
           <p class="note">Your run's score is its three stage scores added together.</p>
         </div>
@@ -241,8 +233,9 @@
       <div class="panel">
         <p class="big-text">100 coins, plus 10 for every full 15,000 points above the minimum</p>
         <p>
-          In Group B, a score of 180,000 is 120,000 above the minimum. That's 8 full steps, so it pays 180 coins. As your
-          score drops, so does your pay.
+          A score of 180,000 is <span id="example-points-above"></span> above the minimum. That's
+          <span id="example-steps"></span> full steps, so it pays <span id="example-coins"></span> coins. As your score
+          drops, so does your pay.
         </p>
       </div>
     </div>
@@ -257,11 +250,7 @@
         <div class="controls">
           <label>
             Your group
-            <select id="calculator-group">
-              <option value="42000">Group A</option>
-              <option value="60000" selected>Group B</option>
-              <option value="60000">Group C</option>
-            </select>
+            <select id="calculator-group"></select>
           </label>
           <label>
             Starting score

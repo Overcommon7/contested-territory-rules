@@ -1,5 +1,16 @@
+// Change a group's minimum score here and the whole page follows.
+const GROUP_MINIMUM_SCORES = {
+  A: 42000,
+  B: 60000,
+  C: 60000,
+};
+
+// The group selected when the page opens, also used for the example under "Holding the territory".
+const DEFAULT_GROUP = 'B';
+const EXAMPLE_SCORE = 180000;
+
 // These match the bot's settings. If they change there, change them here too.
-// The group minimums are the option values of the two group menus in index.html.
+const STAGES_PER_RUN = 3;
 const HOURS_BETWEEN_UPDATES = 2;
 const LOCKDOWN_HOURS = 6;
 const MAX_HOLD_HOURS = 24;
@@ -12,9 +23,12 @@ const POINTS_PER_BONUS = 15000;
 const getElement = id => document.getElementById(id);
 const formatNumber = number => number.toLocaleString('en-US');
 
+function countBonuses(score, minimumScore) {
+  return Math.floor((score - minimumScore) / POINTS_PER_BONUS);
+}
+
 function coinsForScore(score, minimumScore) {
-  const bonuses = Math.floor((score - minimumScore) / POINTS_PER_BONUS);
-  return BASE_COINS + BONUS_COINS * bonuses;
+  return BASE_COINS + BONUS_COINS * countBonuses(score, minimumScore);
 }
 
 // Returns every update until the hold ends. Each one pays first, then lowers the score.
@@ -45,6 +59,38 @@ function totalCoins(updates) {
 }
 
 
+// Group minimum scores
+
+function selectedMinimumScore(menuId) {
+  return GROUP_MINIMUM_SCORES[getElement(menuId).value];
+}
+
+function fillGroupMenu(id) {
+  const menu = getElement(id);
+  for (const group of Object.keys(GROUP_MINIMUM_SCORES)) {
+    const isSelected = group === DEFAULT_GROUP;
+    menu.add(new Option(`Group ${group}`, group, isSelected, isSelected));
+  }
+}
+
+function createMinimumScoreRow([group, minimumScore]) {
+  const stageMinimum = Math.floor(minimumScore / STAGES_PER_RUN);
+  return `<tr><td>${group}</td><td>${formatNumber(stageMinimum)}</td><td>${formatNumber(minimumScore)}</td></tr>`;
+}
+
+function fillMinimumScores() {
+  getElement('minimum-scores').innerHTML =
+    Object.entries(GROUP_MINIMUM_SCORES).map(createMinimumScoreRow).join('');
+}
+
+function fillPayoutExample() {
+  const minimumScore = GROUP_MINIMUM_SCORES[DEFAULT_GROUP];
+  getElement('example-points-above').textContent = formatNumber(EXAMPLE_SCORE - minimumScore);
+  getElement('example-steps').textContent = countBonuses(EXAMPLE_SCORE, minimumScore);
+  getElement('example-coins').textContent = coinsForScore(EXAMPLE_SCORE, minimumScore);
+}
+
+
 // Payout chart
 
 function drawHourLabels() {
@@ -65,7 +111,7 @@ function createBar(update) {
 
 function updateChart() {
   const slider = getElement('chart-score');
-  const minimumScore = Number(getElement('chart-group').value);
+  const minimumScore = selectedMinimumScore('chart-group');
   slider.min = minimumScore;
 
   const score = Number(slider.value);
@@ -171,7 +217,7 @@ function showCoinsAfterTime(updates, startingScore) {
 }
 
 function updateCalculator() {
-  const minimumScore = Number(getElement('calculator-group').value);
+  const minimumScore = selectedMinimumScore('calculator-group');
   const startingScore = readNumber('starting-score');
   const isValidScore = startingScore >= minimumScore && startingScore <= MAX_SCORE;
 
@@ -196,6 +242,10 @@ for (const id of ['calculator-group', 'starting-score', 'lower-score', 'hours-he
   getElement(id).addEventListener('input', updateCalculator);
 }
 
+fillGroupMenu('chart-group');
+fillGroupMenu('calculator-group');
+fillMinimumScores();
+fillPayoutExample();
 drawHourLabels();
 updateChart();
 updateCalculator();
